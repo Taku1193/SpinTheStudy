@@ -21,6 +21,7 @@
 ### 2. 環境変数
 
 `frontend/.env.example` と `backend/.env.example` をコピーして利用してください。
+SAM の deploy 設定は `backend/samconfig.example.toml` を参考にしてください。
 
 ### 3. フロントエンド起動
 

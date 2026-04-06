@@ -3,7 +3,7 @@ version = 0.1
 [default.deploy.parameters]
 stack_name = "spinthestudy-backend"
 resolve_s3 = false
-s3_bucket = "spinthestudy-deploy-yanase-20260403"
+s3_bucket = "your-deploy-bucket-name"
 s3_prefix = "spinthestudy-backend"
 confirm_changeset = true
 capabilities = "CAPABILITY_IAM"
