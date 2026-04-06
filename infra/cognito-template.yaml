@@ -1,0 +1,100 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: SpinTheStudy Cognito User Pool and app client
+
+Parameters:
+  UserPoolName:
+    Type: String
+    Default: SpinTheStudyUsers
+  UserPoolDomainPrefix:
+    Type: String
+    Default: spinthestudy-graycier-auth
+    Description: Globally unique Cognito domain prefix within the region.
+  CallbackUrls:
+    Type: CommaDelimitedList
+    Default: https://study.graycier.com,http://localhost:5173
+    Description: OAuth callback URLs for Cognito managed login.
+  LogoutUrls:
+    Type: CommaDelimitedList
+    Default: https://study.graycier.com,http://localhost:5173
+    Description: OAuth logout URLs for Cognito managed login.
+
+Resources:
+  SpinTheStudyUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+          RequireUppercase: true
+          TemporaryPasswordValidityDays: 7
+      Schema:
+        - AttributeDataType: String
+          Mutable: true
+          Name: email
+          Required: true
+      UserPoolName: !Ref UserPoolName
+      UsernameAttributes:
+        - email
+      VerificationMessageTemplate:
+        DefaultEmailOption: CONFIRM_WITH_CODE
+
+  SpinTheStudyUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthScopes:
+        - email
+        - openid
+        - profile
+      CallbackURLs: !Ref CallbackUrls
+      ClientName: SpinTheStudyWebClient
+      ExplicitAuthFlows:
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_SRP_AUTH
+      GenerateSecret: false
+      LogoutURLs: !Ref LogoutUrls
+      PreventUserExistenceErrors: ENABLED
+      SupportedIdentityProviders:
+        - COGNITO
+      UserPoolId: !Ref SpinTheStudyUserPool
+
+  SpinTheStudyUserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref UserPoolDomainPrefix
+      ManagedLoginVersion: 1
+      UserPoolId: !Ref SpinTheStudyUserPool
+
+Outputs:
+  UserPoolId:
+    Value: !Ref SpinTheStudyUserPool
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolId"
+
+  UserPoolArn:
+    Value: !GetAtt SpinTheStudyUserPool.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolArn"
+
+  UserPoolClientId:
+    Value: !Ref SpinTheStudyUserPoolClient
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolClientId"
+
+  HostedUiDomain:
+    Value: !Sub "${UserPoolDomainPrefix}.auth.${AWS::Region}.amazoncognito.com"
+    Export:
+      Name: !Sub "${AWS::StackName}-HostedUiDomain"

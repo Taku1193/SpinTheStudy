@@ -1,0 +1,100 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: SpinTheStudy backend
+
+Parameters:
+  CognitoUserPoolArn:
+    Type: String
+    Description: Cognito User Pool ARN used by API Gateway authorizer.
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        DYNAMODB_TABLE_NAME: !Ref StudyRecordsTable
+        SETTINGS_TABLE_NAME: !Ref StudySettingsTable
+        OPENAI_MODEL: gpt-4.1-mini
+        ALLOWED_ORIGIN: https://study.graycier.com
+        APP_TIMEZONE_OFFSET_MINUTES: 540
+
+Resources:
+  StudyRecordsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: StudyRecords
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: startAt
+          AttributeType: S
+        - AttributeName: recordId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: startAt
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: RecordIdIndex
+          KeySchema:
+            - AttributeName: recordId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  StudySettingsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: StudySettings
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: userId
+          AttributeType: S
+        - AttributeName: settingKey
+          AttributeType: S
+      KeySchema:
+        - AttributeName: userId
+          KeyType: HASH
+        - AttributeName: settingKey
+          KeyType: RANGE
+
+  SpinTheStudyApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: dist/index.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref StudyRecordsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref StudySettingsTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+            RestApiId: !Ref SpinTheStudyApi
+
+  SpinTheStudyApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Auth:
+        AddDefaultAuthorizerToCorsPreflight: false
+        DefaultAuthorizer: CognitoAuthorizer
+        Authorizers:
+          CognitoAuthorizer:
+            UserPoolArn: !Ref CognitoUserPoolArn
+      Cors:
+        AllowOrigin: "'https://study.graycier.com'"
+        AllowHeaders: "'Authorization,Content-Type'"
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+
+Outputs:
+  ApiUrl:
+    Value: !Sub "https://${SpinTheStudyApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
