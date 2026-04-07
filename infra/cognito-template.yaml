@@ -52,6 +52,7 @@ Resources:
   SpinTheStudyUserPoolClient:
     Type: AWS::Cognito::UserPoolClient
     Properties:
+      AccessTokenValidity: 6
       AllowedOAuthFlows:
         - code
       AllowedOAuthFlowsUserPoolClient: true
@@ -65,10 +66,14 @@ Resources:
         - ALLOW_REFRESH_TOKEN_AUTH
         - ALLOW_USER_SRP_AUTH
       GenerateSecret: false
+      IdTokenValidity: 6
       LogoutURLs: !Ref LogoutUrls
       PreventUserExistenceErrors: ENABLED
       SupportedIdentityProviders:
         - COGNITO
+      TokenValidityUnits:
+        AccessToken: hours
+        IdToken: hours
       UserPoolId: !Ref SpinTheStudyUserPool
 
   SpinTheStudyUserPoolDomain:

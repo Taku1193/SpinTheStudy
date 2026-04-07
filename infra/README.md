@@ -1,10 +1,16 @@
 # Frontend Hosting Infra
 
-`study.graycier.com` 用の CloudFront + Route 53 + S3 OAC 構成です。
+`study.graycier.com` 用の hosting / auth インフラ構成です。
 
 ## Cognito
 
-認証基盤は [cognito-template.yaml](/mnt/c/users/yanas/Desktop/codex/app/dev/SpinTheStudy/infra/cognito-template.yaml) で作成します。
+認証基盤は [cognito-template.yaml](/mnt/c/users/yanas/Desktop/codex/app/dev/SpinTheStudy/infra/cognito-template.yaml) で作成します。構成は以下です。
+
+- Cognito User Pool
+- User Pool Client
+- Hosted UI domain
+- OAuth callback / logout URL
+- `id token` / `access token` 有効期限 6 時間
 
 ```bash
 aws cloudformation deploy \
@@ -43,6 +49,7 @@ aws cloudformation describe-stacks \
 
 - CloudFront Origin Access Control
 - CloudFront Distribution
+- CloudFront Response Headers Policy
 - 既存 S3 バケットへの Bucket Policy
 - Route 53 Alias Record
 - `A`
@@ -81,6 +88,7 @@ aws cloudformation deploy \
 - `https://study.graycier.com` で CloudFront 配信される
 - SPA ルーティングの直アクセスで `index.html` が返る
 - S3 側は CloudFront 経由でのみ読み取り可能
+- CloudFront でセキュリティヘッダが付与される
 
 ## その後に必要な作業
 
@@ -90,6 +98,7 @@ aws cloudformation deploy \
 cd frontend
 npm run build
 aws s3 sync dist s3://spinthestudy-frontend-yanase-20260404 --delete
+aws cloudfront create-invalidation --distribution-id E2NPJKPZWP7AB4 --paths "/*"
 ```
 
 - backend の CORS origin を `https://study.graycier.com` に更新
