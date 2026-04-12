@@ -135,6 +135,22 @@ h3 {
   flex-wrap: wrap;
 }
 
+.tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tabs-row .tabs {
+  margin: 26px 0 22px;
+  flex: 1;
+}
+
+.reload-button {
+  flex-shrink: 0;
+}
+
 .tab,
 .ghost,
 .secondary,
@@ -756,6 +772,11 @@ select {
 }
 
 @media (max-width: 640px) {
+  .tabs-row {
+    display: grid;
+    gap: 0;
+  }
+
   .app-shell {
     padding: 12px;
   }
@@ -780,6 +801,10 @@ select {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .tabs-row .tabs {
+    margin-bottom: 10px;
   }
 
   .tab,

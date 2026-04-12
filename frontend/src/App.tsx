@@ -721,6 +721,10 @@ export default function App() {
     setGenres((current) => normalizeGenreOptions(current.filter((genre) => genre !== targetGenre)));
   }
 
+  function handleReloadPage() {
+    window.location.reload();
+  }
+
   const draftDuration = draftRecord ? getElapsedMinutes(draftRecord.startAt, draftRecord.endAt) : 0;
 
   if (!authConfigured) {
@@ -779,23 +783,28 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="tabs">
-        <button className={tab === "record" ? "tab active" : "tab"} onClick={() => setTab("record")}>
-          計測
+      <div className="tabs-row">
+        <nav className="tabs">
+          <button className={tab === "record" ? "tab active" : "tab"} onClick={() => setTab("record")}>
+            計測
+          </button>
+          <button className={tab === "summary" ? "tab active" : "tab"} onClick={() => setTab("summary")}>
+            学習記録
+          </button>
+          <button className={tab === "cumulative" ? "tab active" : "tab"} onClick={() => setTab("cumulative")}>
+            累積確認
+          </button>
+          <button className={tab === "ai" ? "tab active" : "tab"} onClick={() => setTab("ai")}>
+            AI評価
+          </button>
+          <button className={tab === "settings" ? "tab active" : "tab"} onClick={() => setTab("settings")}>
+            設定
+          </button>
+        </nav>
+        <button className="ghost reload-button" onClick={handleReloadPage}>
+          再読み込み
         </button>
-        <button className={tab === "summary" ? "tab active" : "tab"} onClick={() => setTab("summary")}>
-          学習記録
-        </button>
-        <button className={tab === "cumulative" ? "tab active" : "tab"} onClick={() => setTab("cumulative")}>
-          累積確認
-        </button>
-        <button className={tab === "ai" ? "tab active" : "tab"} onClick={() => setTab("ai")}>
-          AI評価
-        </button>
-        <button className={tab === "settings" ? "tab active" : "tab"} onClick={() => setTab("settings")}>
-          設定
-        </button>
-      </nav>
+      </div>
 
       {loadingMessage ? <div className="notice info">{loadingMessage}</div> : null}
       {errorMessage ? <div className="notice error">{errorMessage}</div> : null}
