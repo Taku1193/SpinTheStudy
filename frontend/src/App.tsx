@@ -344,7 +344,7 @@ function BarChart({
             <span key={tick}>{formatAxisHours(tick)}</span>
           ))}
         </div>
-        <div className="bar-stage">
+        <div className="bar-tooltip-area">
           {activeItem ? (
             <div className="bar-tooltip" role="status" aria-live="polite">
               <strong>{activeItem.tooltipLabel}</strong>
@@ -352,6 +352,8 @@ function BarChart({
               <span>合計 {formatDuration(activeItem.minutes)}</span>
             </div>
           ) : null}
+        </div>
+        <div className="bar-stage">
           <div className="bar-grid-lines">
             {ticks.map((tick) => (
               <span key={tick} />
@@ -1121,9 +1123,9 @@ export default function App() {
 
       {editingRecord ? (
         <div className="modal-backdrop">
-          <div className="modal">
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="edit-record-title">
             <div className="section-head">
-              <h2>学習記録を修正</h2>
+              <h2 id="edit-record-title">学習記録を修正</h2>
               <button className="ghost" onClick={() => setEditingRecord(null)}>
                 閉じる
               </button>
@@ -1191,9 +1193,9 @@ export default function App() {
 
       {manualDraftRecord ? (
         <div className="modal-backdrop">
-          <div className="modal">
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="add-record-title">
             <div className="section-head">
-              <h2>学習記録を新規追加</h2>
+              <h2 id="add-record-title">学習記録を新規追加</h2>
               <button className="ghost" onClick={() => setManualDraftRecord(null)}>
                 閉じる
               </button>

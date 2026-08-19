@@ -540,14 +540,17 @@ select {
   position: relative;
   min-width: 0;
   overflow-x: auto;
-  padding-top: 64px;
   padding-bottom: 8px;
+}
+
+.bar-tooltip-area {
+  position: relative;
+  height: 84px;
 }
 
 .bar-tooltip {
   position: absolute;
-  top: 8px;
-  left: 12px;
+  inset: 0 auto auto 0;
   z-index: 2;
   display: grid;
   gap: 4px;
@@ -571,7 +574,7 @@ select {
 
 .bar-grid-lines {
   position: absolute;
-  inset: 64px 0 26px 0;
+  inset: 12px 0 26px 0;
   display: grid;
   grid-template-rows: repeat(5, 1fr);
   pointer-events: none;
@@ -654,14 +657,19 @@ select {
 .modal-backdrop {
   position: fixed;
   inset: 0;
+  z-index: 100;
   background: rgba(11, 17, 28, 0.45);
   display: grid;
   place-items: center;
   padding: 20px;
+  overflow-y: auto;
 }
 
 .modal {
   width: min(560px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 @media (max-width: 1100px) {
@@ -748,16 +756,14 @@ select {
   }
 
   .bar-stage {
-    padding-top: 64px;
+    padding-top: 0;
   }
 
   .bar-grid-lines {
-    inset: 64px 0 26px 0;
+    inset: 12px 0 26px 0;
   }
 
   .bar-tooltip {
-    left: 0;
-    right: 0;
     min-width: 0;
     width: 100%;
   }
@@ -849,5 +855,6 @@ select {
 
   .modal {
     width: 100%;
+    max-height: calc(100dvh - 24px);
   }
 }
